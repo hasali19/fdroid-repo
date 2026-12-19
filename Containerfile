@@ -9,12 +9,6 @@ FROM ubuntu:26.04
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Repository configuration
-ENV FDROID_REPO_NAME="F-Droid Repository" \
-    FDROID_REPO_ICON="fdroid.svg" \
-    FDROID_REPO_DESCRIPTION="Application repository for Android devices, powered by F-Droid." \
-    FDROID_REPO_URL="http://localhost"
-
 RUN --mount=type=bind,source=setup.sh,target=/setup.sh \
     bash /setup.sh
 

@@ -5,7 +5,7 @@ use tokio::process::Command;
 
 use crate::FDROID_DIR;
 
-pub use setup::setup_repo;
+pub use setup::{RepoConfig, setup_repo};
 
 mod setup;
 

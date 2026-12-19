@@ -46,7 +46,7 @@ async fn main() -> eyre::Result<()> {
 async fn run(fdroid_dir: &Path) -> eyre::Result<()> {
     let config = Config::load(Path::new(CONFIG_PATH))?;
 
-    setup_repo(&fdroid_dir.join("config.yml")).await?;
+    setup_repo(config.repo, &fdroid_dir.join("config.yml")).await?;
 
     let repo_dir = fdroid_dir.join("repo");
     let downloads_dir = fdroid_dir.join("github-downloads");

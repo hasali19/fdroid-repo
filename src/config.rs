@@ -1,32 +1,24 @@
 use std::fs;
-use std::io::ErrorKind;
 use std::path::Path;
 
 use eyre::Context;
 use serde::Deserialize;
-use tracing::info;
 
+use crate::fdroid::RepoConfig;
 use crate::github;
 
-#[derive(Debug, Default, Deserialize)]
-#[serde(default, deny_unknown_fields)]
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Config {
+    pub repo: RepoConfig,
+    #[serde(default)]
     pub github: github::Config,
 }
 
 impl Config {
-    /// Uses the defaults if the file doesn't exist.
     pub fn load(path: &Path) -> eyre::Result<Self> {
-        let yaml = match fs::read_to_string(path) {
-            Ok(yaml) => yaml,
-            Err(e) if e.kind() == ErrorKind::NotFound => {
-                info!("No config file at {}, using defaults", path.display());
-                return Ok(Self::default());
-            }
-            Err(e) => {
-                return Err(e).wrap_err_with(|| format!("failed to read {}", path.display()));
-            }
-        };
+        let yaml = fs::read_to_string(path)
+            .wrap_err_with(|| format!("failed to read {}", path.display()))?;
         parse(&yaml).wrap_err_with(|| format!("failed to parse {}", path.display()))
     }
 }
@@ -41,18 +33,26 @@ fn parse(yaml: &str) -> eyre::Result<Config> {
 mod tests {
     use super::*;
 
+    const REPO: &str = "repo: {name: n, description: d, url: u}\n";
+
     #[test]
     fn example_config_is_valid() {
         parse(include_str!("../config.example.yml")).unwrap();
     }
 
     #[test]
-    fn missing_and_empty_files_use_defaults() {
-        let dir = tempfile::tempdir().unwrap();
-        let path = dir.path().join("config.yml");
-        Config::load(&path).unwrap();
-        fs::write(&path, "# nothing\n").unwrap();
-        Config::load(&path).unwrap();
+    fn requires_repo_name_description_and_url() {
+        let fields = ["name: n", "description: d", "url: u"];
+        let yaml = |fields: &[&str]| format!("repo: {{{}}}", fields.join(", "));
+        parse(&yaml(&fields)).unwrap();
+
+        for i in 0..fields.len() {
+            let mut fields = fields.to_vec();
+            fields.remove(i);
+            assert!(parse(&yaml(&fields)).is_err(), "{fields:?}");
+        }
+        assert!(parse("github: {}").is_err());
+        assert!(parse("").is_err());
     }
 
     #[test]
@@ -62,7 +62,7 @@ mod tests {
             "github:\n  token: hunter2\n  repos: [invalid]\n",
             "github:\n  token: hunter2\n  repos: [\n",
         ] {
-            let error = format!("{:?}", parse(invalid).unwrap_err());
+            let error = format!("{:?}", parse(&format!("{REPO}{invalid}")).unwrap_err());
             assert!(!error.contains("hunter2"), "{error}");
         }
     }

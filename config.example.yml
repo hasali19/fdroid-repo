@@ -1,5 +1,13 @@
 # Mount at /etc/fdroid-repo/config.yml
 
+repo:
+  name: F-Droid Repository
+  description: Application repository for Android devices, powered by F-Droid.
+  # Public URL of the server, without the trailing /repo
+  url: http://localhost
+  # Optional
+  icon: fdroid.svg
+
 github:
   # Repositories to download APKs from when there's a new release
   repos:
