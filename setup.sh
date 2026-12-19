@@ -31,8 +31,7 @@ sdkmanager \
 
 mkdir -p \
     /fdroid \
-    /fdroid/repo \
-    /apks
+    /fdroid/repo
 
 chmod -R a+rX "${ANDROID_SDK_ROOT}"
 

@@ -1,3 +1,10 @@
+FROM rust:1-slim-bookworm AS build
+
+WORKDIR /src
+COPY Cargo.toml Cargo.lock ./
+COPY src ./src
+RUN cargo build --release --locked
+
 FROM ubuntu:26.04
 
 ENV DEBIAN_FRONTEND=noninteractive
@@ -18,12 +25,12 @@ ARG PLATFORM_VERSION=36
 RUN --mount=type=bind,source=setup.sh,target=/setup.sh \
     bash /setup.sh
 
-VOLUME ["/fdroid", "/apks"]
+VOLUME ["/fdroid"]
 
 WORKDIR /fdroid
 
 EXPOSE 8080
 
-COPY --chmod=755 run.py /usr/local/bin/run.py
+COPY --from=build /src/target/release/fdroid-repo /usr/local/bin/fdroid-repo
 
-CMD ["/usr/local/bin/run.py"]
+CMD ["/usr/local/bin/fdroid-repo"]
