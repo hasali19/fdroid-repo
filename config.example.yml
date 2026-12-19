@@ -1,0 +1,12 @@
+# Mount at /etc/fdroid-repo/config.yml
+
+github:
+  # Repositories to download APKs from when there's a new release
+  repos:
+    - termux/termux-boot
+
+  # Must be at least 60
+  poll_interval_secs: 900
+
+  # Optional, raises the API rate limit from 60 requests per hour
+  # token: github_pat_...
